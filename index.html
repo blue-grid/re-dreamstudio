@@ -1,1 +1,240 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><link rel="icon" href="/re-dreamstudio/favicon.ico"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#000000"/><meta name="description" content="Web site created using create-react-app"/><link rel="apple-touch-icon" href="/re-dreamstudio/logo192.png"/><link rel="manifest" href="/re-dreamstudio/manifest.json"/><link rel="stylesheet" href="https://use.typekit.net/iuo2exu.css"><title>Re-DreamStudio</title><script defer="defer" src="/re-dreamstudio/static/js/main.c87f73c7.js"></script><link href="/re-dreamstudio/static/css/main.b0687698.css" rel="stylesheet"></head><body><div id="root"></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Re-Dream Studio — compose a dream, word by word</title>
+  <meta name="description" content="A typographic prompt studio. Every word is an object: move it, weigh it, direct it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#composer">Skip to prompt</a>
+
+  <header class="nav">
+    <a class="wordmark" href="#top" aria-label="Re-Dream Studio home">Re-Dream <span class="wordmark__sub">Studio</span></a>
+    <nav class="nav__menu" aria-label="Sections">
+      <a href="#prompt">Prompt</a>
+      <a href="#generate">Generate</a>
+      <a href="#history">History</a>
+    </nav>
+    <div class="nav__right">
+      <button class="link-sm" type="button" data-action="open-key">API key</button>
+      <button class="btn btn--primary" type="button" data-action="generate">Generate</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ───────── Stage ───────── -->
+    <section class="stage" id="prompt" aria-label="Prompt">
+      <aside class="stage__meta">
+        <p class="eyebrow">Prompt <span id="promptNo">N°&nbsp;001</span></p>
+        <dl class="counts">
+          <div><dt>Words</dt><dd id="cWords">0</dd></div>
+          <div><dt>Directed</dt><dd id="cDirected">0</dd></div>
+          <div><dt>Negative</dt><dd id="cWithout" class="neg-word">0</dd></div>
+        </dl>
+        <ol class="hints" aria-label="How it works">
+          <li><kbd>Space</kbd> sets a word</li>
+          <li><kbd>Click</kbd> a word for tools; <span class="hint-filler">small words</span> just edit</li>
+          <li><kbd>Drag</kbd> across words to select text</li>
+          <li><kbd>Grip ⠿</kbd> or <kbd>hold</kbd>, then drag to move a word, or down into <em class="neg-word">negative</em></li>
+          <li><kbd>Right-click</kbd> to direct a word</li>
+          <li><kbd>Scroll</kbd> a selected word to weigh it</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> generates</li>
+        </ol>
+        <div class="keywords">
+          <p class="eyebrow">Keywords</p>
+          <p class="keywords__note">Only these exact words (or their plurals) open direction tools. Compounds like <em>photoshoot</em> or <em>lighthouse</em> stay plain. Click one to add it.</p>
+          <dl class="kwlist" id="kwList"></dl>
+        </div>
+        <button class="link-sm link-sm--muted" type="button" data-action="clear">Clear the stage</button>
+      </aside>
+
+      <div class="stage__body">
+        <div class="sentence" id="sentence" aria-label="Prompt words" role="list">
+          <span class="composer" id="composerWrap">
+            <input id="composer" class="composer__input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your prompt. Space sets each word." />
+            <span class="composer__sizer" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <section class="without" id="withoutZone" aria-labelledby="negTitle">
+          <div class="without__head">
+            <p class="eyebrow without__eyebrow" id="negTitle"><span class="without__mark" aria-hidden="true"></span>Negative prompt</p>
+            <p class="without__hint">Nothing written here may appear in the image. Write whole phrases like <em>crooked hands</em>, then press
+              <kbd class="keycap" aria-label="Tab key"><svg viewBox="0 0 20 12" width="16" height="10" aria-hidden="true"><path d="M1 6h15M11 1.5 16 6l-5 4.5M18.5 1v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tab</kbd>
+              to set the next one. Or drag a word down.</p>
+          </div>
+          <div class="without__words" id="without" role="list">
+            <span class="composer" id="negComposerWrap">
+              <input id="negComposer" class="composer__input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="no text, no people…" aria-label="Type what must not appear. Press Tab or comma to set each phrase." />
+              <span class="composer__sizer" aria-hidden="true"></span>
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <div class="compiled">
+        <div class="compiled__head">
+          <p class="eyebrow">Compiled</p>
+          <div class="seg" role="radiogroup" aria-label="Output syntax" id="formatSeg">
+            <button role="radio" data-format="natural">Natural</button>
+            <button role="radio" data-format="weighted">Weighted</button>
+            <button role="radio" data-format="midjourney">Midjourney</button>
+          </div>
+        </div>
+        <p class="compiled__text" id="compiledText"></p>
+        <p class="compiled__neg" id="compiledNeg"></p>
+        <div class="compiled__actions">
+          <button class="btn btn--ghost" type="button" data-action="copy">Copy prompt</button>
+          <button class="link-sm" type="button" data-action="save">Save to history</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Generate ───────── -->
+    <section class="projection" id="generate" aria-label="Generate">
+      <div class="projection__grain" aria-hidden="true"></div>
+      <div class="projection__col">
+        <p class="eyebrow eyebrow--dark">Generate</p>
+        <h2 class="display">The frame<br />waits for words.</h2>
+        <p class="subtitle subtitle--dark" id="projCaption">Write your prompt above, choose a ratio, then generate.</p>
+        <div class="ratios" role="radiogroup" aria-label="Aspect ratio" id="ratioSeg">
+          <button role="radio" data-ratio="1:1">1:1</button>
+          <button role="radio" data-ratio="4:5">4:5</button>
+          <button role="radio" data-ratio="3:2">3:2</button>
+          <button role="radio" data-ratio="16:9">16:9</button>
+          <button role="radio" data-ratio="9:16">9:16</button>
+        </div>
+        <div class="reframe" id="reframe" role="group" aria-labelledby="reframeLabel">
+          <span class="reframe__label" id="reframeLabel">Position</span>
+          <div class="reframe__pad">
+            <button type="button" data-pan="left" aria-label="Move image left" title="Move left">&larr;</button>
+            <button type="button" data-pan="up" aria-label="Move image up" title="Move up">&uarr;</button>
+            <button type="button" data-pan="center" aria-label="Center image" title="Center">&#9675;</button>
+            <button type="button" data-pan="down" aria-label="Move image down" title="Move down">&darr;</button>
+            <button type="button" data-pan="right" aria-label="Move image right" title="Move right">&rarr;</button>
+          </div>
+          <span class="reframe__hint" id="reframeHint">Generate an image, then pick a ratio to crop it.</span>
+        </div>
+        <div class="projection__actions">
+          <button class="btn btn--on-dark" type="button" data-action="generate">Generate image</button>
+          <button class="btn btn--ghost-dark" type="button" data-action="save-image" id="saveImage" disabled>Save image</button>
+        </div>
+        <p class="meta meta--dark" id="projStatus" aria-live="polite"></p>
+      </div>
+      <figure class="frame" id="frame" style="--ar: 1 / 1" tabindex="-1" aria-label="Generated image frame. Drag or use arrow keys to move the image.">
+        <div class="frame__sky" aria-hidden="true"></div>
+        <img class="frame__img" id="frameImg" alt="" />
+        <div class="frame__loading" aria-hidden="true"><span id="frameWords"></span></div>
+        <figcaption class="frame__cap"><span id="frameRatio">1:1</span><span id="frameTime">waiting to generate</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- ───────── History ───────── -->
+    <section class="programme" id="history" aria-label="History">
+      <p class="eyebrow">History</p>
+      <div class="programme__head">
+        <h2 class="display">Previously dreamt</h2>
+        <div class="programme__clear" id="programmeClear" hidden>
+          <button class="btn btn--ghost" type="button" data-pc="ask">Remove all</button>
+          <span class="programme__confirm" hidden>
+            <span class="programme__q" id="programmeQ" role="status">Remove all dreams? This can’t be undone.</span>
+            <button class="btn btn--danger" type="button" data-pc="yes">Remove all</button>
+            <button class="link-sm link-sm--muted" type="button" data-pc="no">Cancel</button>
+          </span>
+        </div>
+      </div>
+      <ol class="programme__list" id="programmeList"></ol>
+      <p class="programme__empty" id="programmeEmpty">Nothing here yet. Save a prompt or generate one, and it is listed here.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__credit">
+      <p class="micro-caps">Colophon</p>
+      <p class="footer__statement">Speculative UI design for generative AI prompting, by
+        <a href="https://omid-akbari.com" target="_blank" rel="noopener">Omid Akbari<span class="sr-only"> (opens in a new tab)</span>&nbsp;↗</a></p>
+      <p class="footer__bio">Senior product designer and creative technologist based in Düsseldorf, Germany. Graduate of the Köln International School of Design.</p>
+    </div>
+    <div class="footer__cols">
+      <div>
+        <p class="micro-caps">Studio</p>
+        <a href="#prompt">Prompt</a><a href="#generate">Generate</a><a href="#history">History</a>
+      </div>
+      <div>
+        <p class="micro-caps">Source</p>
+        <a href="https://github.com/blue-grid/re-dreamstudio" rel="noopener">GitHub</a>
+        <a href="https://platform.stability.ai/" rel="noopener">Stability API</a>
+      </div>
+      <div>
+        <p class="micro-caps">Keys</p>
+        <span>Your key stays in this browser.</span>
+      </div>
+    </div>
+    <p class="footer__mark" aria-hidden="true">Re-Dream</p>
+  </footer>
+
+  <!-- Floating word toolbar -->
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Word tools" hidden>
+    <button data-tool="edit" title="Edit (E)">Edit</button>
+    <button data-tool="left" title="Move left (Alt+←)" aria-label="Move left">←</button>
+    <button data-tool="right" title="Move right (Alt+→)" aria-label="Move right">→</button>
+    <span class="toolbar__sep" aria-hidden="true"></span>
+    <button data-tool="lighter" title="Lighter (−)" aria-label="Decrease weight">−</button>
+    <output class="toolbar__w" id="toolbarW">1.0</output>
+    <button data-tool="heavier" title="Heavier (+)" aria-label="Increase weight">+</button>
+    <span class="toolbar__sep" aria-hidden="true"></span>
+    <button data-tool="direct" title="Direct (D)">Direct</button>
+    <button data-tool="negate" title="Negative (N)" id="toolNegate">Negative</button>
+    <button data-tool="remove" title="Remove (Delete)">Remove</button>
+  </div>
+
+  <!-- Director (context menu) -->
+  <div class="director" id="director" role="dialog" aria-modal="false" aria-labelledby="directorWord" hidden>
+    <div class="director__head">
+      <div>
+        <p class="eyebrow" id="directorKind">Directing</p>
+        <p class="director__word" id="directorWord"></p>
+      </div>
+      <button class="link-sm" type="button" data-action="close-director" aria-label="Close">Close</button>
+    </div>
+    <div class="director__body">
+      <ul class="director__cats" id="directorCats" role="tablist" aria-label="Categories"></ul>
+      <div class="director__opts" id="directorOpts" role="tabpanel"></div>
+    </div>
+    <div class="director__foot">
+      <button class="link-sm link-sm--muted" type="button" data-action="clear-mods">Clear direction</button>
+      <button class="btn btn--primary" type="button" data-action="close-director">Done</button>
+    </div>
+  </div>
+
+  <!-- Small menu for plain words -->
+  <div class="menu" id="menu" role="menu" hidden></div>
+
+  <!-- Key dialog -->
+  <dialog class="keydlg" id="keyDialog" aria-labelledby="keyTitle">
+    <form method="dialog">
+      <p class="eyebrow">Stability API</p>
+      <h3 class="heading-md" id="keyTitle">Bring your own key</h3>
+      <p class="body">The key is saved in this browser's local storage and sent only to api.stability.ai when you generate.</p>
+      <label class="field">
+        <span>API key</span>
+        <input id="keyInput" type="password" autocomplete="off" placeholder="sk-…" />
+      </label>
+      <div class="keydlg__actions">
+        <button class="link-sm link-sm--muted" value="cancel" type="submit">Cancel</button>
+        <button class="btn btn--primary" value="save" type="submit" id="keySave">Save key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="caret-line" id="dropCaret" aria-hidden="true"></div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
